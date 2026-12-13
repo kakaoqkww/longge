@@ -1,5 +1,5 @@
 -- ==========================================
--- 龙哥至尊版 · 终极不隐形强制版
+-- 龙哥至尊版 · 绝对显字救星版
 -- ==========================================
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
@@ -12,6 +12,7 @@ local running = true
 local conns = {}
 local S = {aim=false, aimSpd=0.9, esp=false, fly=false, noclip=false, fslide=false, spd=16}
 
+-- 纯净实例化：去掉所有描边和高级属性，只用最原始的文字设置
 local function N(t, p, props)
     local o = Instance.new(t)
     for k,v in pairs(props) do o[k] = v end
@@ -19,23 +20,23 @@ local function N(t, p, props)
     return o
 end
 
--- 主界面
-local mainGui = N("ScreenGui", CoreGui, {Name="Main", DisplayOrder=99999, ResetOnSpawn=false, IgnoreGuiInset=true})
-local frame = N("Frame", mainGui, {Size=UDim2.new(0,480,0,300), Position=UDim2.new(0.5,-240,0.5,-150), BackgroundColor3=Color3.fromRGB(30,30,30), BorderSizePixel=2, BorderColor3=Color3.fromRGB(0,200,100)})
+-- 主界面（背景调黑一点，防止白色字看不清）
+local mainGui = N("ScreenGui", CoreGui, {Name="Main", DisplayOrder=999999, ResetOnSpawn=false, IgnoreGuiInset=true})
+local frame = N("Frame", mainGui, {Size=UDim2.new(0,500,0,320), Position=UDim2.new(0.5,-250,0.5,-160), BackgroundColor3=Color3.fromRGB(10,10,10), BorderSizePixel=2, BorderColor3=Color3.fromRGB(0,255,0), ZIndex=1})
 
 -- 悬浮窗
-local floatGui = N("ScreenGui", mainGui, {Name="Float", DisplayOrder=99999, Enabled=false})
-local openBtn = N("TextButton", floatGui, {Size=UDim2.new(0,50,0,50), Position=UDim2.new(0.5,-80,0.1,0), BackgroundColor3=Color3.fromRGB(0,150,50), Text="+", TextColor3=Color3.new(1,1,1), Font=Enum.Font.SourceSansBold, TextSize=30})
-local rText = N("TextLabel", floatGui, {Size=UDim2.new(0,120,0,50), Position=UDim2.new(0.5,-20,0.1,0), BackgroundTransparency=1, Text="龙哥牛逼", Font=Enum.Font.SourceSansBold, TextSize=22, TextXAlignment=Enum.TextAlignment.Left})
+local floatGui = N("ScreenGui", mainGui, {Name="Float", DisplayOrder=999999, Enabled=false})
+local openBtn = N("TextButton", floatGui, {Size=UDim2.new(0,50,0,50), Position=UDim2.new(0.5,-80,0.1,0), BackgroundColor3=Color3.fromRGB(0,150,50), Text="+", TextColor3=Color3.fromRGB(255,255,255), Font=Enum.Font.SourceSansBold, TextSize=30, ZIndex=10})
+local rText = N("TextLabel", floatGui, {Size=UDim2.new(0,150,0,50), Position=UDim2.new(0.5,-20,0.1,0), BackgroundTransparency=1, Text="龙哥牛逼", TextColor3=Color3.fromRGB(255,255,255), Font=Enum.Font.SourceSansBold, TextSize=24, TextXAlignment=Enum.TextAlignment.Left, ZIndex=10})
 
 -- 顶栏
-local top = N("Frame", frame, {Size=UDim2.new(1,0,0,45), BackgroundColor3=Color3.fromRGB(20,20,20)})
-N("TextLabel", top, {Size=UDim2.new(1,0,0,20), Position=UDim2.new(0,10,0,2), BackgroundTransparency=1, Text="玩家: "..LP.Name, TextColor3=Color3.new(1,1,1), Font=Enum.Font.SourceSansBold, TextSize=14, TextXAlignment=Enum.TextAlignment.Left})
-N("TextLabel", top, {Size=UDim2.new(1,0,0,20), Position=UDim2.new(0,10,0,20), BackgroundTransparency=1, Text="【至尊龙哥牛逼】", TextColor3=Color3.fromRGB(255,215,0), Font=Enum.Font.SourceSansBold, TextSize=12, TextXAlignment=Enum.TextAlignment.Left})
+local top = N("Frame", frame, {Size=UDim2.new(1,0,0,50), BackgroundColor3=Color3.fromRGB(20,20,20), ZIndex=2})
+N("TextLabel", top, {Size=UDim2.new(1,0,0,25), Position=UDim2.new(0,10,0,2), BackgroundTransparency=1, Text="玩家: "..LP.Name, TextColor3=Color3.fromRGB(255,255,255), Font=Enum.Font.SourceSansBold, TextSize=16, TextXAlignment=Enum.TextAlignment.Left, ZIndex=10})
+N("TextLabel", top, {Size=UDim2.new(1,0,0,25), Position=UDim2.new(0,10,0,23), BackgroundTransparency=1, Text="【至尊龙哥牛逼】", TextColor3=Color3.fromRGB(255,215,0), Font=Enum.Font.SourceSansBold, TextSize=14, TextXAlignment=Enum.TextAlignment.Left, ZIndex=10})
 
 -- 最小化与关闭
-local minBtn = N("TextButton", top, {Size=UDim2.new(0,35,0,25), Position=UDim2.new(1,-85,0,10), BackgroundColor3=Color3.fromRGB(255,165,0), Text="-", TextColor3=Color3.new(1,1,1), Font=Enum.Font.SourceSansBold, TextSize=20})
-local closeBtn = N("TextButton", top, {Size=UDim2.new(0,35,0,25), Position=UDim2.new(1,-45,0,10), BackgroundColor3=Color3.fromRGB(200,50,50), Text="X", TextColor3=Color3.new(1,1,1), Font=Enum.Font.SourceSansBold, TextSize=16})
+local minBtn = N("TextButton", top, {Size=UDim2.new(0,40,0,30), Position=UDim2.new(1,-95,0,10), BackgroundColor3=Color3.fromRGB(255,165,0), Text="-", TextColor3=Color3.fromRGB(0,0,0), Font=Enum.Font.SourceSansBold, TextSize=24, ZIndex=10})
+local closeBtn = N("TextButton", top, {Size=UDim2.new(0,40,0,30), Position=UDim2.new(1,-50,0,10), BackgroundColor3=Color3.fromRGB(200,50,50), Text="X", TextColor3=Color3.fromRGB(255,255,255), Font=Enum.Font.SourceSansBold, TextSize=18, ZIndex=10})
 
 minBtn.MouseButton1Click:Connect(function() frame.Visible = false; floatGui.Enabled = true end)
 openBtn.MouseButton1Click:Connect(function() frame.Visible = true; floatGui.Enabled = false end)
@@ -54,56 +55,53 @@ closeBtn.MouseButton1Click:Connect(function()
 end)
 
 -- 导航与页面
-local left = N("Frame", frame, {Size=UDim2.new(0,100,1,-55), Position=UDim2.new(0,5,0,50), BackgroundColor3=Color3.fromRGB(20,20,20)})
-local pCombat = N("Frame", frame, {Size=UDim2.new(1,-115,1,-55), Position=UDim2.new(0,110,0,50), BackgroundTransparency=1})
-local pVisual = N("Frame", frame, {Size=UDim2.new(1,-115,1,-55), Position=UDim2.new(0,110,0,50), BackgroundTransparency=1, Visible=false})
-local pMove = N("Frame", frame, {Size=UDim2.new(1,-115,1,-55), Position=UDim2.new(0,110,0,50), BackgroundTransparency=1, Visible=false})
+local left = N("Frame", frame, {Size=UDim2.new(0,100,1,-60), Position=UDim2.new(0,5,0,55), BackgroundColor3=Color3.fromRGB(20,20,20), ZIndex=2})
+local pCombat = N("Frame", frame, {Size=UDim2.new(1,-115,1,-60), Position=UDim2.new(0,110,0,55), BackgroundTransparency=1, ZIndex=2})
+local pVisual = N("Frame", frame, {Size=UDim2.new(1,-115,1,-60), Position=UDim2.new(0,110,0,55), BackgroundTransparency=1, Visible=false, ZIndex=2})
+local pMove = N("Frame", frame, {Size=UDim2.new(1,-115,1,-60), Position=UDim2.new(0,110,0,55), BackgroundTransparency=1, Visible=false, ZIndex=2})
 
 local function createNav(name, y, p)
-    local b = N("TextButton", left, {Size=UDim2.new(1,-10,0,35), Position=UDim2.new(0,5,0,y), BackgroundColor3=Color3.fromRGB(50,50,50), Text=name, TextColor3=Color3.new(1,1,1), Font=Enum.Font.SourceSansBold, TextSize=14})
+    local b = N("TextButton", left, {Size=UDim2.new(1,-10,0,40), Position=UDim2.new(0,5,0,y), BackgroundColor3=Color3.fromRGB(50,50,50), Text=name, TextColor3=Color3.fromRGB(255,255,255), Font=Enum.Font.SourceSansBold, TextSize=16, ZIndex=10})
     b.MouseButton1Click:Connect(function()
         pCombat.Visible = false; pVisual.Visible = false; pMove.Visible = false
         for _, v in pairs(left:GetChildren()) do if v:IsA("TextButton") then v.BackgroundColor3 = Color3.fromRGB(50,50,50) end end
-        p.Visible = true; b.BackgroundColor3 = Color3.fromRGB(0,150,50)
+        p.Visible = true; b.BackgroundColor3 = Color3.fromRGB(0,200,0)
     end)
-    if y == 5 then b.BackgroundColor3 = Color3.fromRGB(0,150,50) end
+    if y == 5 then b.BackgroundColor3 = Color3.fromRGB(0,200,0) end
 end
 createNav("战斗", 5, pCombat)
-createNav("视觉", 45, pVisual)
-createNav("身法", 85, pMove)
+createNav("视觉", 50, pVisual)
+createNav("身法", 95, pMove)
 
 local function addBtn(p, name, key, y)
-    local b = N("TextButton", p, {Size=UDim2.new(0,200,0,35), Position=UDim2.new(0,10,0,y), BackgroundColor3=Color3.fromRGB(50,50,50), Text=name.." [关]", TextColor3=Color3.new(1,1,1), Font=Enum.Font.SourceSansBold, TextSize=14})
+    local b = N("TextButton", p, {Size=UDim2.new(0,220,0,40), Position=UDim2.new(0,10,0,y), BackgroundColor3=Color3.fromRGB(50,50,50), Text=name.." [关]", TextColor3=Color3.fromRGB(255,255,255), Font=Enum.Font.SourceSansBold, TextSize=16, ZIndex=10})
     b.MouseButton1Click:Connect(function()
         S[key] = not S[key]
         b.Text = name..(S[key] and " [开]" or " [关]")
-        b.BackgroundColor3 = S[key] and Color3.fromRGB(0,150,50) or Color3.fromRGB(50,50,50)
+        b.BackgroundColor3 = S[key] and Color3.fromRGB(0,200,0) or Color3.fromRGB(50,50,50)
     end)
 end
 
--- 战斗页面功能
+-- 功能按钮
 addBtn(pCombat, "龙哥牛逼强锁", "aim", 10)
-local aimBox = N("TextBox", pCombat, {Size=UDim2.new(0,100,0,35), Position=UDim2.new(0,110,0,55), BackgroundColor3=Color3.fromRGB(40,40,40), Text="0.9", PlaceholderText="锁速0.1-1", TextColor3=Color3.fromRGB(0,255,0), Font=Enum.Font.SourceSansBold})
+local aimBox = N("TextBox", pCombat, {Size=UDim2.new(0,100,0,40), Position=UDim2.new(0,10,0,60), BackgroundColor3=Color3.fromRGB(30,30,30), Text="0.9", PlaceholderText="锁速", TextColor3=Color3.fromRGB(0,255,0), Font=Enum.Font.SourceSansBold, TextSize=16, ZIndex=10})
 aimBox.FocusLost:Connect(function()
     local num = tonumber(aimBox.Text)
     if num then S.aimSpd = math.clamp(num, 0.1, 1) end
     aimBox.Text = tostring(S.aimSpd)
 end)
 
--- 视觉页面功能
 addBtn(pVisual, "玩家透视", "esp", 10)
 
--- 身法页面功能
 addBtn(pMove, "飞行模式", "fly", 10)
-addBtn(pMove, "穿墙模式", "noclip", 55)
-addBtn(pMove, "强制滑铲", "fslide", 100)
+addBtn(pMove, "穿墙模式", "noclip", 60)
+addBtn(pMove, "强制滑铲", "fslide", 110)
 
 -- 主循环
 table.insert(conns, RunService.RenderStepped:Connect(function()
     if not running then return end
     rText.TextColor3 = Color3.fromHSV((tick()%5)/5, 1, 1)
 
-    -- 强锁逻辑
     if S.aim and LP.Character then
         local cam = workspace.CurrentCamera
         local closest, dist = nil, math.huge
@@ -121,7 +119,6 @@ table.insert(conns, RunService.RenderStepped:Connect(function()
         end
     end
 
-    -- 身法与滑铲
     if LP.Character then
         local hum = LP.Character:FindFirstChildOfClass("Humanoid")
         local root = LP.Character:FindFirstChild("HumanoidRootPart")
@@ -130,20 +127,17 @@ table.insert(conns, RunService.RenderStepped:Connect(function()
             if S.noclip then for _, v in pairs(LP.Character:GetDescendants()) do if v:IsA("BasePart") then v.CanCollide = false end end end
             if S.fly then
                 local mv = Vector3.new()
-                if UIS:IsKeyDown(Enum.KeyCode.W) then mv += cam.CFrame.LookVector end
-                if UIS:IsKeyDown(Enum.KeyCode.S) then mv -= cam.CFrame.LookVector end
-                if UIS:IsKeyDown(Enum.KeyCode.A) then mv -= cam.CFrame.RightVector end
-                if UIS:IsKeyDown(Enum.KeyCode.D) then mv += cam.CFrame.RightVector end
+                if UIS:IsKeyDown(Enum.KeyCode.W) then mv += workspace.CurrentCamera.CFrame.LookVector end
+                if UIS:IsKeyDown(Enum.KeyCode.S) then mv -= workspace.CurrentCamera.CFrame.LookVector end
+                if UIS:IsKeyDown(Enum.KeyCode.A) then mv -= workspace.CurrentCamera.CFrame.RightVector end
+                if UIS:IsKeyDown(Enum.KeyCode.D) then mv += workspace.CurrentCamera.CFrame.RightVector end
                 if UIS:IsKeyDown(Enum.KeyCode.Space) then mv += Vector3.new(0,1,0) end
                 if UIS:IsKeyDown(Enum.KeyCode.LeftControl) then mv -= Vector3.new(0,1,0) end
                 if mv.Magnitude > 0 then mv = mv.Unit * 80 end
                 root.Velocity = mv
             end
             if S.fslide then
-                pcall(function()
-                    VU:CaptureController()
-                    VU:ButtonDown(Enum.UserInputType.Keyboard, Enum.KeyCode.LeftControl)
-                end)
+                pcall(function() VU:CaptureController() VU:ButtonDown(Enum.UserInputType.Keyboard, Enum.KeyCode.LeftControl) end)
             end
         end
     end
@@ -159,7 +153,7 @@ table.insert(conns, RunService.Heartbeat:Connect(function()
                 local h = Instance.new("Highlight")
                 h.Name = "ESP"
                 h.FillColor = Color3.fromRGB(255, 0, 0)
-                h.DepthMode = Enum.HighlightDepthMode.AlwaysOnTop -- 强制在最上层显示穿透
+                h.DepthMode = Enum.HighlightDepthMode.AlwaysOnTop
                 h.Parent = p.Character
             elseif not S.esp and hl then
                 hl:Destroy()
