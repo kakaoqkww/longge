@@ -1,137 +1,155 @@
-local P,R,U,V,H,C=game:GetService("Players"),game:GetService("RunService"),game:GetService("UserInputService"),game:GetService("VirtualUser"),game:GetService("HttpService"),game:GetService("CoreGui")
-local LP=P.LocalPlayer
-local S={aim=false,bhop=false,slide=false,fslide=false,ijump=false,esp=false,fly=false,noclip=false,rbow=true,ccolor=false}
-local spd=16
-local function N(t,p,props)local o=Instance.new(t)o.Parent=p for k,v in pairs(props)do o[k]=v end return o end
+-- ==========================================
+-- 龙哥至尊版 · 手机端触屏优化版
+-- ==========================================
+local 玩家服务 = game:GetService("Players")
+local 运行服务 = game:GetService("RunService")
+local 用户输入 = game:GetService("UserInputService")
+local 虚拟用户 = game:GetService("VirtualUser")
+local 核心界面 = game:GetService("CoreGui")
+local 本地玩家 = 玩家服务.LocalPlayer
+
+local 状态 = {自瞄=false, 连跳=false, 滑铲=false, 强制滑铲=false, 无限跳=false, 透视=false, 飞行=false, 穿墙=false, 彩虹边=true, 自定义边=false}
+local 速度 = 16
+
+local function 建(t, p, props)
+    local 实例 = Instance.new(t)
+    for k,v in pairs(props) do 实例[k] = v end
+    实例.Parent = p
+    return 实例
+end
 
 -- 启动特效
-local g=N("ScreenGui",LP:WaitForChild("PlayerGui"),{Name="Boot",IgnoreGuiInset=true,DisplayOrder=999})
-local im=N("ImageLabel",g,{Size=UDim2.fromScale(1,1),BackgroundColor3=Color3.new(),Image=getcustomasset and getcustomasset("bg.png")or"rbxassetid://1234567890",ScaleType=Enum.ScaleType.Crop})
-N("TextLabel",g,{Size=UDim2.fromScale(1,0.3),Position=UDim2.fromScale(0,0.35),BackgroundTransparency=1,Text="龙哥牛逼",TextColor3=Color3.fromRGB(0,200,255),Font=Enum.Font.GothamBlack,TextScaled=true})
-N("TextLabel",g,{Size=UDim2.new(0,220,0,40),Position=UDim2.new(0.75,0,0.4,0),BackgroundTransparency=0.5,BorderSizePixel=1,BorderColor3=Color3.fromRGB(0,200,255),Text="▶ 已开启防挂机/防踢/防管理员",TextColor3=Color3.fromRGB(0,255,100),Font=Enum.Font.GothamBold})
-task.delay(2,function()g:Destroy()end) task.wait(1)
+local 启动界面 = 建("ScreenGui", 本地玩家:WaitForChild("PlayerGui"), {Name="Boot_X"..math.random(1000), IgnoreGuiInset=true, DisplayOrder=2147483647})
+建("ImageLabel",启动界面,{Size=UDim2.fromScale(1,1),BackgroundColor3=Color3.new(),Image=getcustomasset and getcustomasset("bg.png")or"rbxassetid://1234567890",ScaleType=Enum.ScaleType.Crop})
+建("TextLabel",启动界面,{Size=UDim2.fromScale(1,0.3),Position=UDim2.fromScale(0,0.35),BackgroundTransparency=1,Text="龙哥牛逼",TextColor3=Color3.fromRGB(0,200,255),Font=Enum.Font.SourceSansBold,TextScaled=true})
+task.delay(1.5,function() 启动界面:Destroy() end) 
+task.wait(1)
 
--- 主界面
-local sg=N("ScreenGui",C,{Name="Hub"})
-local m=N("Frame",sg,{Size=UDim2.new(0,580,0,380),Position=UDim2.new(0.5,-290,0.5,-190),BackgroundColor3=Color3.fromRGB(18,18,20),BackgroundTransparency=0.05})
-N("UICorner",m,{CornerRadius=UDim.new(0,8)})
-local st=N("UIStroke",m,{Thickness=2.5,ApplyStrokeMode=Enum.ApplyStrokeMode.Border})
-local tb=N("Frame",m,{Size=UDim2.new(1,0,0,60),BackgroundColor3=Color3.fromRGB(25,25,28),BackgroundTransparency=0.2})
-N("UICorner",tb,{CornerRadius=UDim.new(0,8)})
-N("ImageLabel",tb,{Size=UDim2.new(0,44,0,44),Position=UDim2.new(0,10,0,8),BackgroundColor3=Color3.fromRGB(40,40,40),Image="rbxthumb://type=AvatarHeadShot&id="..LP.UserId.."&w=150&h=150"})
-N("TextLabel",tb,{Size=UDim2.new(0,200,0,20),Position=UDim2.new(0,65,0,10),BackgroundTransparency=1,Text="玩家: "..LP.Name,TextColor3=Color3.new(1,1,1),Font=Enum.Font.GothamBold,TextSize=14,TextXAlignment=Enum.TextAlignment.Left})
-N("TextLabel",tb,{Size=UDim2.new(0,200,0,20),Position=UDim2.new(0,65,0,28),BackgroundTransparency=1,Text="【龙哥牛逼 · 至尊版】",TextColor3=Color3.fromRGB(255,215,0),Font=Enum.Font.GothamBold,TextSize=13,TextXAlignment=Enum.TextAlignment.Left})
-N("TextLabel",tb,{Size=UDim2.new(0,150,0,30),Position=UDim2.new(1,-190,0,15),BackgroundTransparency=1,Text="至尊龙哥牛逼",TextColor3=Color3.fromRGB(255,50,50),TextStrokeTransparency=0,TextStrokeColor3=Color3.fromRGB(255,215,0),Font=Enum.Font.GothamBlack,TextSize=18})
-local cl=N("TextButton",tb,{Size=UDim2.new(0,30,0,30),Position=UDim2.new(1,-40,0,15),BackgroundColor3=Color3.fromRGB(200,50,50),Text="X",TextColor3=Color3.new(1,1,1),Font=Enum.Font.GothamBold})
-cl.MouseButton1Click:Connect(function() sg:Destroy() end)
+-- 核心界面
+local 已解锁 = false
+local 管理员名单 = {"kakaoqkww", "kakaopkww"}
+if table.find(管理员名单, 本地玩家.Name) then 已解锁 = true end
 
--- 导航
-local lf=N("Frame",m,{Size=UDim2.new(0,120,1,-70),Position=UDim2.new(0,10,0,65),BackgroundColor3=Color3.fromRGB(22,22,25)})
-N("UICorner",lf,{CornerRadius=UDim.new(0,6)})
-N("UIListLayout",lf,{Padding=UDim.new(0,5)})
-local rc=N("Frame",m,{Size=UDim2.new(1,-145,1,-75),Position=UDim2.new(0,135,0,70),BackgroundTransparency=1})
-local pages,btns={},{}
+local 主界面 = 建("ScreenGui", 核心界面, {Name="Hub_"..math.random(9999), DisplayOrder=2147483647, ResetOnSpawn=false, IgnoreGuiInset=true})
+主界面.AncestryChanged:Connect(function(c,p) if not p then task.defer(function() if not 主界面.Parent then 主界面.Parent = 核心界面 end end) end end)
 
-local function cat(n,o,def)
-    local b=N("TextButton",lf,{Size=UDim2.new(1,0,0,40),LayoutOrder=o,BackgroundColor3=def and Color3.fromRGB(0,150,50)or Color3.fromRGB(40,40,45),Text=n,TextColor3=Color3.new(1,1,1),Font=Enum.Font.GothamBold,TextSize=14})
-    local p=N("ScrollingFrame",rc,{Size=UDim2.new(1,0,1,0),BackgroundTransparency=1,BorderSizePixel=0,ScrollBarThickness=2,Visible=def})
-    N("UIListLayout",p,{Padding=UDim.new(0,8)})
-    pages[n],btns[n]=p,b
-    b.MouseButton1Click:Connect(function()
-        for k,v in pairs(pages)do v.Visible=false end
-        for k,v in pairs(btns)do v.BackgroundColor3=Color3.fromRGB(40,40,45)end
-        p.Visible=true b.BackgroundColor3=Color3.fromRGB(0,150,50)
+-- 悬浮窗 (手机端适配，放在屏幕正上方偏下一点防挡刘海)
+local 悬浮界面 = 建("ScreenGui", 核心界面, {Name="Float_"..math.random(9999), DisplayOrder=2147483647, Enabled=false, IgnoreGuiInset=true})
+local 悬浮加号 = 建("TextButton", 悬浮界面, {Size=UDim2.new(0,50,0,50), Position=UDim2.new(0.5,-80,0.1,0), BackgroundColor3=Color3.fromRGB(0,150,50), Text="+", TextColor3=Color3.new(1,1,1), Font=Enum.Font.SourceSansBold, TextSize=35})
+建("UICorner", 悬浮加号, {CornerRadius=UDim.new(0,25)})
+local 彩虹文字 = 建("TextLabel", 悬浮界面, {Size=UDim2.new(0,140,0,50), Position=UDim2.new(0.5,-20,0.1,0), BackgroundTransparency=1, Text="龙哥牛逼", Font=Enum.Font.SourceSansBold, TextSize=24, TextXAlignment=Enum.TextAlignment.Left})
+运行服务.RenderStepped:Connect(function() 彩虹文字.TextColor3 = Color3.fromHSV((tick()%5)/5, 1, 1) end)
+
+-- 卡密验证面板
+local 卡密UI = 建("Frame", 主界面, {Size=UDim2.new(0,320,0,170), Position=UDim2.new(0.5,-160,0.4,-85), BackgroundColor3=Color3.fromRGB(20,20,20), Visible=not 已解锁})
+建("UICorner", 卡密UI, {CornerRadius=UDim.new(0,8)})
+建("TextLabel", 卡密UI, {Size=UDim2.new(1,0,0,40), BackgroundTransparency=1, Text="请输入卡密验证", TextColor3=Color3.fromRGB(255,215,0), Font=Enum.Font.SourceSansBold, TextSize=20})
+local 输入框 = 建("TextBox", 卡密UI, {Size=UDim2.new(0,260,0,45), Position=UDim2.new(0.5,-130,0,50), BackgroundColor3=Color3.fromRGB(40,40,40), Text="", PlaceholderText="输入卡密(默认VIP-888)", TextColor3=Color3.new(1,1,1), Font=Enum.Font.SourceSansBold, TextSize=16})
+local 验证按钮 = 建("TextButton", 卡密UI, {Size=UDim2.new(0,260,0,45), Position=UDim2.new(0.5,-130,0,110), BackgroundColor3=Color3.fromRGB(0,150,50), Text="验证并进入", TextColor3=Color3.new(1,1,1), Font=Enum.Font.SourceSansBold, TextSize=16})
+验证按钮.MouseButton1Click:Connect(function()
+    if 输入框.Text == "VIP-888" or 输入框.Text == "longge" then
+        已解锁 = true
+        卡密UI.Visible = false
+        悬浮界面.Enabled = false
+        主框架.Visible = true
+    else
+        输入框.Text = "卡密错误！"
+    end
+end)
+
+-- 主菜单框架
+local 主框架 = 建("Frame", 主界面, {Size=UDim2.new(0,540,0,360), Position=UDim2.new(0.5,-270,0.5,-180), BackgroundColor3=Color3.fromRGB(18,18,20), Visible=已解锁, ClipsDescendants=true})
+建("UICorner", 主框架, {CornerRadius=UDim.new(0,8)})
+local 边框 = 建("UIStroke", 主框架, {Thickness=2.5, ApplyStrokeMode=Enum.ApplyStrokeMode.Border})
+
+-- 顶部栏 (拖动区)
+local 顶部 = 建("Frame", 主框架, {Size=UDim2.new(1,0,0,60), BackgroundColor3=Color3.fromRGB(25,25,28), BackgroundTransparency=0.2})
+建("UICorner", 顶部, {CornerRadius=UDim.new(0,8)})
+建("ImageLabel", 顶部, {Size=UDim2.new(0,44,0,44), Position=UDim2.new(0,10,0,8), BackgroundColor3=Color3.fromRGB(40,40,40), Image="rbxthumb://type=AvatarHeadShot&id="..本地玩家.UserId.."&w=150&h=150"})
+建("TextLabel", 顶部, {Size=UDim2.new(0,200,0,20), Position=UDim2.new(0,65,0,10), BackgroundTransparency=1, Text="玩家: "..本地玩家.Name, TextColor3=Color3.new(1,1,1), Font=Enum.Font.SourceSansBold, TextSize=14, TextXAlignment=Enum.TextAlignment.Left})
+建("TextLabel", 顶部, {Size=UDim2.new(0,200,0,20), Position=UDim2.new(0,65,0,28), BackgroundTransparency=1, Text="【龙哥牛逼 · 至尊版】", TextColor3=Color3.fromRGB(255,215,0), Font=Enum.Font.SourceSansBold, TextSize=13, TextXAlignment=Enum.TextAlignment.Left})
+建("TextLabel", 顶部, {Size=UDim2.new(0,150,0,30), Position=UDim2.new(1,-220,0,15), BackgroundTransparency=1, Text="至尊龙哥牛逼", TextColor3=Color3.fromRGB(255,50,50), TextStrokeTransparency=0, TextStrokeColor3=Color3.fromRGB(255,215,0), Font=Enum.Font.SourceSansBold, TextSize=18})
+
+-- 最小化与关闭按钮 (加大触控面积)
+local 最小化按钮 = 建("TextButton", 顶部, {Size=UDim2.new(0,40,0,35), Position=UDim2.new(1,-90,0,12), BackgroundColor3=Color3.fromRGB(255,165,0), Text="-", TextColor3=Color3.new(1,1,1), Font=Enum.Font.SourceSansBold, TextSize=28})
+建("UICorner", 最小化按钮, {CornerRadius=UDim.new(0,6)})
+最小化按钮.MouseButton1Click:Connect(function() 主框架.Visible = false; 悬浮界面.Enabled = true end)
+local 关闭按钮 = 建("TextButton", 顶部, {Size=UDim2.new(0,40,0,35), Position=UDim2.new(1,-45,0,12), BackgroundColor3=Color3.fromRGB(200,50,50), Text="X", TextColor3=Color3.new(1,1,1), Font=Enum.Font.SourceSansBold, TextSize=20})
+建("UICorner", 关闭按钮, {CornerRadius=UDim.new(0,6)})
+关闭按钮.MouseButton1Click:Connect(function() 主界面:Destroy(); 悬浮界面:Destroy() end)
+
+-- 悬浮窗点击
+悬浮加号.MouseButton1Click:Connect(function()
+    悬浮界面.Enabled = false
+    if 已解锁 then 主框架.Visible = true else 卡密UI.Visible = true end
+end)
+
+-- 手机端触屏丝滑拖动逻辑
+local 拖拽中 = false
+local 拖拽起点 = nil
+local 框架起点 = nil
+顶部.InputBegan:Connect(function(输入)
+    if 输入.UserInputType == Enum.UserInputType.Touch or 输入.UserInputType == Enum.UserInputType.MouseButton1 then
+        拖拽中 = true
+        拖拽起点 = 输入.Position
+        框架起点 = 主框架.Position
+    end
+end)
+用户输入.InputChanged:Connect(function(输入)
+    if 拖拽中 and (输入.UserInputType == Enum.UserInputType.Touch or 输入.UserInputType == Enum.UserInputType.MouseMovement) then
+        local 偏移 = 输入.Position - 拖拽起点
+        主框架.Position = UDim2.new(框架起点.X.Scale, 框架起点.X.Offset + 偏移.X, 框架起点.Y.Scale, 框架起点.Y.Offset + 偏移.Y)
+    elseif 输入.UserInputType == Enum.UserInputType.Touch or 输入.UserInputType == Enum.UserInputType.MouseButton1 then
+        if 输入.UserInputState == Enum.UserInputState.End then
+            拖拽中 = false
+        end
+    end
+end)
+
+-- 导航与页面 (手机端调大高度好点)
+local 导航栏 = 建("Frame", 主框架, {Size=UDim2.new(0,110,1,-70), Position=UDim2.new(0,10,0,65), BackgroundColor3=Color3.fromRGB(22,22,25)})
+建("UICorner", 导航栏, {CornerRadius=UDim.new(0,6)})
+建("UIListLayout", 导航栏, {Padding=UDim.new(0,5)})
+local 右侧区 = 建("Frame", 主框架, {Size=UDim2.new(1,-130,1,-75), Position=UDim2.new(0,125,0,70), BackgroundTransparency=1})
+local 页面库, 按钮库 = {}, {}
+
+local function 建分类(名称, 排序, 默认开)
+    local 按钮 = 建("TextButton", 导航栏, {Size=UDim2.new(1,0,0,45), LayoutOrder=排序, BackgroundColor3=默认开 and Color3.fromRGB(0,150,50)or Color3.fromRGB(40,40,45), Text=名称, TextColor3=Color3.new(1,1,1), Font=Enum.Font.SourceSansBold, TextSize=15})
+    建("UICorner", 按钮, {CornerRadius=UDim.new(0,4)})
+    local 页面 = 建("ScrollingFrame", 右侧区, {Size=UDim2.new(1,0,1,0), BackgroundTransparency=1, BorderSizePixel=0, ScrollBarThickness=3, Visible=默认开, CanvasSize=UDim2.new(0,0,0,0), AutomaticCanvasSize=Enum.AutomaticSize.Y})
+    建("UIListLayout", 页面, {Padding=UDim.new(0,8)})
+    页面库[名称], 按钮库[名称] = 页面, 按钮
+    按钮.MouseButton1Click:Connect(function()
+        for _, p in pairs(页面库) do p.Visible = false end
+        for _, b in pairs(按钮库) do b.BackgroundColor3 = Color3.fromRGB(40,40,45) end
+        页面.Visible = true; 按钮.BackgroundColor3 = Color3.fromRGB(0,150,50)
     end)
 end
-cat("专属",1,true) cat("通用",2,false) cat("设置",3,false)
+建分类("专属",1,true) 建分类("通用",2,false) 建分类("设置",3,false)
 
--- 快捷方式
-local scg=N("ScreenGui",C,{Name="SC"})
-local scc=N("Frame",scg,{Size=UDim2.new(0,120,0,400),Position=UDim2.new(0.02,0,0.3,0),BackgroundTransparency=1})
-N("UIListLayout",scc,{Padding=UDim.new(0,5)})
-local function add(page, name, key)
-    local b=N("TextButton",pages[page],{Size=UDim2.new(0,200,0,40),BackgroundColor3=Color3.fromRGB(40,40,45),Text="添加: "..name,TextColor3=Color3.fromRGB(200,200,200),Font=Enum.Font.GothamBold,TextSize=12})
-    N("UICorner",b,{CornerRadius=UDim.new(0,4)})
-    b.MouseButton1Click:Connect(function()
-        if scc:FindFirstChild(name)then return end
-        local sb=N("TextButton",scc,{Name=name,Size=UDim2.new(1,0,0,35),BackgroundColor3=Color3.fromRGB(200,50,50),Text=name.." [关]",TextColor3=Color3.new(1,1,1),Font=Enum.Font.GothamBold,TextSize=13})
-        N("UICorner",sb,{CornerRadius=UDim.new(0,4)})
-        sb.MouseButton1Click:Connect(function()
-            S[key]=not S[key]
-            sb.Text=name..(S[key] and " [开]" or " [关]")
-            sb.BackgroundColor3=S[key] and Color3.fromRGB(0,150,50)or Color3.fromRGB(200,50,50)
+-- 快捷栏
+local 快捷容器 = 建("Frame", 悬浮界面, {Size=UDim2.new(0,120,0,400), Position=UDim2.new(0.02,0,0.2,0), BackgroundTransparency=1})
+建("UIListLayout", 快捷容器, {Padding=UDim.new(0,5)})
+
+local function 添加功能(页面名, 功能名, 状态键)
+    local 功能按钮 = 建("TextButton", 页面库[页面名], {Size=UDim2.new(0,240,0,45), BackgroundColor3=Color3.fromRGB(50,50,60), Text="添加: "..功能名, TextColor3=Color3.new(1,1,1), Font=Enum.Font.SourceSansBold, TextSize=14})
+    建("UICorner", 功能按钮, {CornerRadius=UDim.new(0,4)})
+    功能按钮.MouseButton1Click:Connect(function()
+        if 快捷容器:FindFirstChild(功能名) then return end
+        local 快捷按钮 = 建("TextButton", 快捷容器, {Name=功能名, Size=UDim2.new(1,0,0,40), BackgroundColor3=Color3.fromRGB(200,50,50), Text=功能名.." [关]", TextColor3=Color3.new(1,1,1), Font=Enum.Font.SourceSansBold, TextSize=14})
+        建("UICorner", 快捷按钮, {CornerRadius=UDim.new(0,4)})
+        快捷按钮.MouseButton1Click:Connect(function()
+            状态[状态键] = not 状态[状态键]
+            快捷按钮.Text = 功能名..(状态[状态键] and " [开]" or " [关]")
+            快捷按钮.BackgroundColor3 = 状态[状态键] and Color3.fromRGB(0,150,50)or Color3.fromRGB(200,50,50)
         end)
     end)
 end
 
-add("专属","龙哥牛逼自瞄","aim") add("专属","自动连跳","bhop") add("专属","自动滑铲","slide") add("专属","强制滑铲","fslide") add("专属","跳跃不降落","ijump")
-add("通用","龙哥牛逼自瞄","aim") add("通用","玩家透视","esp") add("通用","飞行模式","fly") add("通用","穿墙模式","noclip") add("通用","无限跳跃","ijump")
-add("设置","彩虹边框","rbow") add("设置","自定义边框","ccolor")
+添加功能("专属","龙哥牛逼自瞄","自瞄") 添加功能("专属","自动连跳","连跳") 添加功能("专属","自动滑铲","滑铲") 添加功能("专属","强制滑铲","强制滑铲") 添加功能("专属","跳跃不降落","无限跳")
+添加功能("通用","龙哥牛逼自瞄","自瞄") 添加功能("通用","玩家透视","透视") 添加功能("通用","飞行模式","飞行") 添加功能("通用","穿墙模式","穿墙") 添加功能("通用","无限跳跃","无限跳")
+添加功能("设置","彩虹边框","彩虹边") 添加功能("设置","自定义边框","自定义边")
 
-local inp=N("TextBox",pages["通用"],{Size=UDim2.new(0,200,0,35),BackgroundColor3=Color3.fromRGB(40,40,45),Text="速度:16",TextColor3=Color3.fromRGB(0,255,100),Font=Enum.Font.GothamBold})
-inp.FocusLost:Connect(function()
-    local num=tonumber(inp.Text:match("%d+"))
-    if num then spd=math.clamp(num,16,300)end
-    inp.Text="速度:"..spd
-end)
-
-local cinp=N("TextBox",pages["设置"],{Size=UDim2.new(0,200,0,35),BackgroundColor3=Color3.fromRGB(40,40,45),PlaceholderText="RGB (如: 255,0,0)",TextColor3=Color3.new(1,1,1),Font=Enum.Font.GothamBold})
-cinp.FocusLost:Connect(function()
-    local r,g,b=cinp.Text:match("(%d+),(%d+)")
-    if r and g and b then st.Color=Color3.fromRGB(tonumber(r),tonumber(g),tonumber(b)) S.ccolor=true S.rbow=false end
-end)
-
--- 核心执行
-R.RenderStepped:Connect(function()
-    if S.rbow and not S.ccolor then st.Color=Color3.fromHSV((tick()%5)/5,1,1) end
-    if S.aim and LP.Character then
-        local cam,ct=workspace.CurrentCamera,Vector2.new(workspace.CurrentCamera.ViewportSize.X/2,workspace.CurrentCamera.ViewportSize.Y/2)
-        local cl,md=nil,150
-        for _,p in ipairs(P:GetPlayers())do
-            if p~=LP and p.Character and p.Character:FindFirstChild("Head")then
-                local sp,on=cam:WorldToViewportPoint(p.Character.Head.Position)
-                if on then local d=(Vector2.new(sp.X,sp.Y)-ct).Magnitude if d<md then md,cl=d,p.Character.Head end end
-            end
-        end
-        if cl then cam.CFrame=cam.CFrame:Lerp(CFrame.new(cam.CFrame.Position,cl.Position),0.2) end
-    end
-    if LP.Character then
-        local h=LP.Character:FindFirstChildOfClass("Humanoid")
-        if h then
-            h.WalkSpeed=spd
-            if S.bhop and h.FloorMaterial~=Enum.Material.Air then h:ChangeState(Enum.HumanoidStateType.Jumping) end
-            if S.noclip then for _,pt in pairs(LP.Character:GetDescendants())do if pt:IsA("BasePart")then pt.CanCollide=false end end end
-            if S.fly then
-                local mv=Vector3.new()
-                if U:IsKeyDown(Enum.KeyCode.W)then mv+=workspace.CurrentCamera.CFrame.LookVector end
-                if U:IsKeyDown(Enum.KeyCode.S)then mv-=workspace.CurrentCamera.CFrame.LookVector end
-                if U:IsKeyDown(Enum.KeyCode.A)then mv-=workspace.CurrentCamera.CFrame.RightVector end
-                if U:IsKeyDown(Enum.KeyCode.D)then mv+=workspace.CurrentCamera.CFrame.RightVector end
-                if U:IsKeyDown(Enum.KeyCode.Space)then mv+=Vector3.new(0,1,0) end
-                if U:IsKeyDown(Enum.KeyCode.LeftControl)then mv-=Vector3.new(0,1,0) end
-                if mv.Magnitude>0 then mv=mv.Unit*80 end
-                LP.Character.HumanoidRootPart.Velocity=mv
-            end
-        end
-    end
-end)
-
-R.Heartbeat:Connect(function()
-    for _,p in pairs(P:GetPlayers())do
-        if p~=LP and p.Character then
-            local hl=p.Character:FindFirstChild("ESP")
-            if S.esp and not hl then local nh=N("Highlight",p.Character,{Name="ESP",FillColor=Color3.fromRGB(255,0,0)}) elseif not S.esp and hl then hl:Destroy() end
-        end
-    end
-    if S.fslide then pcall(function() V:CaptureController() V:ButtonDown(Enum.UserInputType.Keyboard,Enum.KeyCode.LeftControl) end) end
-end)
-
-U.JumpRequest:Connect(function()
-    if S.ijump and LP.Character then local h=LP.Character:FindFirstChildOfClass("Humanoid") if h then h:ChangeState(Enum.HumanoidStateType.Jumping) end end
-end)
-
-task.spawn(function()
-    while task.wait(2.5) do
-        if S.slide then pcall(function() V:CaptureController() V:ButtonDown(Enum.UserInputType.Keyboard,Enum.KeyCode.LeftControl) task.wait(0.5) V:ButtonUp(Enum.UserInputType.Keyboard,Enum.KeyCode.LeftControl) end) end
-    end
-end)
+local 速度框 = 建("TextBox", 页面库["通用"], {Size=UDim2.new(0,240,0,45), BackgroundColor3=Color3.fromRGB(50,50,60), Text="速度:16", TextColor3=Color3.fromRGB(0,255,100), Font=Enum.Font.SourceSansBold, TextSize=14})
+速度框.FocusLost:Connect(function() local n=tonumber(速度框.Text:match("%d+")); if n then 速度=math.clamp(n,16,300) end; 速度框.Text="速度:"..速度 end)
+local 颜色框 = 建("TextBox", 页面库["设置"], {Size=UDim2.new(0,240,0,45), BackgroundColor3=Color3.fromRGB(50,50,60), PlaceholderText="RGB (如: 255,0,0)", TextColor3=Color3.new(1,1,1), Font=Enum.Font.Sourc
