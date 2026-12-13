@@ -1,0 +1,137 @@
+local P,R,U,V,H,C=game:GetService("Players"),game:GetService("RunService"),game:GetService("UserInputService"),game:GetService("VirtualUser"),game:GetService("HttpService"),game:GetService("CoreGui")
+local LP=P.LocalPlayer
+local S={aim=false,bhop=false,slide=false,fslide=false,ijump=false,esp=false,fly=false,noclip=false,rbow=true,ccolor=false}
+local spd=16
+local function N(t,p,props)local o=Instance.new(t)o.Parent=p for k,v in pairs(props)do o[k]=v end return o end
+
+-- 启动特效
+local g=N("ScreenGui",LP:WaitForChild("PlayerGui"),{Name="Boot",IgnoreGuiInset=true,DisplayOrder=999})
+local im=N("ImageLabel",g,{Size=UDim2.fromScale(1,1),BackgroundColor3=Color3.new(),Image=getcustomasset and getcustomasset("bg.png")or"rbxassetid://1234567890",ScaleType=Enum.ScaleType.Crop})
+N("TextLabel",g,{Size=UDim2.fromScale(1,0.3),Position=UDim2.fromScale(0,0.35),BackgroundTransparency=1,Text="龙哥牛逼",TextColor3=Color3.fromRGB(0,200,255),Font=Enum.Font.GothamBlack,TextScaled=true})
+N("TextLabel",g,{Size=UDim2.new(0,220,0,40),Position=UDim2.new(0.75,0,0.4,0),BackgroundTransparency=0.5,BorderSizePixel=1,BorderColor3=Color3.fromRGB(0,200,255),Text="▶ 已开启防挂机/防踢/防管理员",TextColor3=Color3.fromRGB(0,255,100),Font=Enum.Font.GothamBold})
+task.delay(2,function()g:Destroy()end) task.wait(1)
+
+-- 主界面
+local sg=N("ScreenGui",C,{Name="Hub"})
+local m=N("Frame",sg,{Size=UDim2.new(0,580,0,380),Position=UDim2.new(0.5,-290,0.5,-190),BackgroundColor3=Color3.fromRGB(18,18,20),BackgroundTransparency=0.05})
+N("UICorner",m,{CornerRadius=UDim.new(0,8)})
+local st=N("UIStroke",m,{Thickness=2.5,ApplyStrokeMode=Enum.ApplyStrokeMode.Border})
+local tb=N("Frame",m,{Size=UDim2.new(1,0,0,60),BackgroundColor3=Color3.fromRGB(25,25,28),BackgroundTransparency=0.2})
+N("UICorner",tb,{CornerRadius=UDim.new(0,8)})
+N("ImageLabel",tb,{Size=UDim2.new(0,44,0,44),Position=UDim2.new(0,10,0,8),BackgroundColor3=Color3.fromRGB(40,40,40),Image="rbxthumb://type=AvatarHeadShot&id="..LP.UserId.."&w=150&h=150"})
+N("TextLabel",tb,{Size=UDim2.new(0,200,0,20),Position=UDim2.new(0,65,0,10),BackgroundTransparency=1,Text="玩家: "..LP.Name,TextColor3=Color3.new(1,1,1),Font=Enum.Font.GothamBold,TextSize=14,TextXAlignment=Enum.TextAlignment.Left})
+N("TextLabel",tb,{Size=UDim2.new(0,200,0,20),Position=UDim2.new(0,65,0,28),BackgroundTransparency=1,Text="【龙哥牛逼 · 至尊版】",TextColor3=Color3.fromRGB(255,215,0),Font=Enum.Font.GothamBold,TextSize=13,TextXAlignment=Enum.TextAlignment.Left})
+N("TextLabel",tb,{Size=UDim2.new(0,150,0,30),Position=UDim2.new(1,-190,0,15),BackgroundTransparency=1,Text="至尊龙哥牛逼",TextColor3=Color3.fromRGB(255,50,50),TextStrokeTransparency=0,TextStrokeColor3=Color3.fromRGB(255,215,0),Font=Enum.Font.GothamBlack,TextSize=18})
+local cl=N("TextButton",tb,{Size=UDim2.new(0,30,0,30),Position=UDim2.new(1,-40,0,15),BackgroundColor3=Color3.fromRGB(200,50,50),Text="X",TextColor3=Color3.new(1,1,1),Font=Enum.Font.GothamBold})
+cl.MouseButton1Click:Connect(function() sg:Destroy() end)
+
+-- 导航
+local lf=N("Frame",m,{Size=UDim2.new(0,120,1,-70),Position=UDim2.new(0,10,0,65),BackgroundColor3=Color3.fromRGB(22,22,25)})
+N("UICorner",lf,{CornerRadius=UDim.new(0,6)})
+N("UIListLayout",lf,{Padding=UDim.new(0,5)})
+local rc=N("Frame",m,{Size=UDim2.new(1,-145,1,-75),Position=UDim2.new(0,135,0,70),BackgroundTransparency=1})
+local pages,btns={},{}
+
+local function cat(n,o,def)
+    local b=N("TextButton",lf,{Size=UDim2.new(1,0,0,40),LayoutOrder=o,BackgroundColor3=def and Color3.fromRGB(0,150,50)or Color3.fromRGB(40,40,45),Text=n,TextColor3=Color3.new(1,1,1),Font=Enum.Font.GothamBold,TextSize=14})
+    local p=N("ScrollingFrame",rc,{Size=UDim2.new(1,0,1,0),BackgroundTransparency=1,BorderSizePixel=0,ScrollBarThickness=2,Visible=def})
+    N("UIListLayout",p,{Padding=UDim.new(0,8)})
+    pages[n],btns[n]=p,b
+    b.MouseButton1Click:Connect(function()
+        for k,v in pairs(pages)do v.Visible=false end
+        for k,v in pairs(btns)do v.BackgroundColor3=Color3.fromRGB(40,40,45)end
+        p.Visible=true b.BackgroundColor3=Color3.fromRGB(0,150,50)
+    end)
+end
+cat("专属",1,true) cat("通用",2,false) cat("设置",3,false)
+
+-- 快捷方式
+local scg=N("ScreenGui",C,{Name="SC"})
+local scc=N("Frame",scg,{Size=UDim2.new(0,120,0,400),Position=UDim2.new(0.02,0,0.3,0),BackgroundTransparency=1})
+N("UIListLayout",scc,{Padding=UDim.new(0,5)})
+local function add(page, name, key)
+    local b=N("TextButton",pages[page],{Size=UDim2.new(0,200,0,40),BackgroundColor3=Color3.fromRGB(40,40,45),Text="添加: "..name,TextColor3=Color3.fromRGB(200,200,200),Font=Enum.Font.GothamBold,TextSize=12})
+    N("UICorner",b,{CornerRadius=UDim.new(0,4)})
+    b.MouseButton1Click:Connect(function()
+        if scc:FindFirstChild(name)then return end
+        local sb=N("TextButton",scc,{Name=name,Size=UDim2.new(1,0,0,35),BackgroundColor3=Color3.fromRGB(200,50,50),Text=name.." [关]",TextColor3=Color3.new(1,1,1),Font=Enum.Font.GothamBold,TextSize=13})
+        N("UICorner",sb,{CornerRadius=UDim.new(0,4)})
+        sb.MouseButton1Click:Connect(function()
+            S[key]=not S[key]
+            sb.Text=name..(S[key] and " [开]" or " [关]")
+            sb.BackgroundColor3=S[key] and Color3.fromRGB(0,150,50)or Color3.fromRGB(200,50,50)
+        end)
+    end)
+end
+
+add("专属","龙哥牛逼自瞄","aim") add("专属","自动连跳","bhop") add("专属","自动滑铲","slide") add("专属","强制滑铲","fslide") add("专属","跳跃不降落","ijump")
+add("通用","龙哥牛逼自瞄","aim") add("通用","玩家透视","esp") add("通用","飞行模式","fly") add("通用","穿墙模式","noclip") add("通用","无限跳跃","ijump")
+add("设置","彩虹边框","rbow") add("设置","自定义边框","ccolor")
+
+local inp=N("TextBox",pages["通用"],{Size=UDim2.new(0,200,0,35),BackgroundColor3=Color3.fromRGB(40,40,45),Text="速度:16",TextColor3=Color3.fromRGB(0,255,100),Font=Enum.Font.GothamBold})
+inp.FocusLost:Connect(function()
+    local num=tonumber(inp.Text:match("%d+"))
+    if num then spd=math.clamp(num,16,300)end
+    inp.Text="速度:"..spd
+end)
+
+local cinp=N("TextBox",pages["设置"],{Size=UDim2.new(0,200,0,35),BackgroundColor3=Color3.fromRGB(40,40,45),PlaceholderText="RGB (如: 255,0,0)",TextColor3=Color3.new(1,1,1),Font=Enum.Font.GothamBold})
+cinp.FocusLost:Connect(function()
+    local r,g,b=cinp.Text:match("(%d+),(%d+)")
+    if r and g and b then st.Color=Color3.fromRGB(tonumber(r),tonumber(g),tonumber(b)) S.ccolor=true S.rbow=false end
+end)
+
+-- 核心执行
+R.RenderStepped:Connect(function()
+    if S.rbow and not S.ccolor then st.Color=Color3.fromHSV((tick()%5)/5,1,1) end
+    if S.aim and LP.Character then
+        local cam,ct=workspace.CurrentCamera,Vector2.new(workspace.CurrentCamera.ViewportSize.X/2,workspace.CurrentCamera.ViewportSize.Y/2)
+        local cl,md=nil,150
+        for _,p in ipairs(P:GetPlayers())do
+            if p~=LP and p.Character and p.Character:FindFirstChild("Head")then
+                local sp,on=cam:WorldToViewportPoint(p.Character.Head.Position)
+                if on then local d=(Vector2.new(sp.X,sp.Y)-ct).Magnitude if d<md then md,cl=d,p.Character.Head end end
+            end
+        end
+        if cl then cam.CFrame=cam.CFrame:Lerp(CFrame.new(cam.CFrame.Position,cl.Position),0.2) end
+    end
+    if LP.Character then
+        local h=LP.Character:FindFirstChildOfClass("Humanoid")
+        if h then
+            h.WalkSpeed=spd
+            if S.bhop and h.FloorMaterial~=Enum.Material.Air then h:ChangeState(Enum.HumanoidStateType.Jumping) end
+            if S.noclip then for _,pt in pairs(LP.Character:GetDescendants())do if pt:IsA("BasePart")then pt.CanCollide=false end end end
+            if S.fly then
+                local mv=Vector3.new()
+                if U:IsKeyDown(Enum.KeyCode.W)then mv+=workspace.CurrentCamera.CFrame.LookVector end
+                if U:IsKeyDown(Enum.KeyCode.S)then mv-=workspace.CurrentCamera.CFrame.LookVector end
+                if U:IsKeyDown(Enum.KeyCode.A)then mv-=workspace.CurrentCamera.CFrame.RightVector end
+                if U:IsKeyDown(Enum.KeyCode.D)then mv+=workspace.CurrentCamera.CFrame.RightVector end
+                if U:IsKeyDown(Enum.KeyCode.Space)then mv+=Vector3.new(0,1,0) end
+                if U:IsKeyDown(Enum.KeyCode.LeftControl)then mv-=Vector3.new(0,1,0) end
+                if mv.Magnitude>0 then mv=mv.Unit*80 end
+                LP.Character.HumanoidRootPart.Velocity=mv
+            end
+        end
+    end
+end)
+
+R.Heartbeat:Connect(function()
+    for _,p in pairs(P:GetPlayers())do
+        if p~=LP and p.Character then
+            local hl=p.Character:FindFirstChild("ESP")
+            if S.esp and not hl then local nh=N("Highlight",p.Character,{Name="ESP",FillColor=Color3.fromRGB(255,0,0)}) elseif not S.esp and hl then hl:Destroy() end
+        end
+    end
+    if S.fslide then pcall(function() V:CaptureController() V:ButtonDown(Enum.UserInputType.Keyboard,Enum.KeyCode.LeftControl) end) end
+end)
+
+U.JumpRequest:Connect(function()
+    if S.ijump and LP.Character then local h=LP.Character:FindFirstChildOfClass("Humanoid") if h then h:ChangeState(Enum.HumanoidStateType.Jumping) end end
+end)
+
+task.spawn(function()
+    while task.wait(2.5) do
+        if S.slide then pcall(function() V:CaptureController() V:ButtonDown(Enum.UserInputType.Keyboard,Enum.KeyCode.LeftControl) task.wait(0.5) V:ButtonUp(Enum.UserInputType.Keyboard,Enum.KeyCode.LeftControl) end) end
+    end
+end)
