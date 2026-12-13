@@ -1,381 +1,137 @@
 -- ==========================================
--- 龙哥至尊版 · 全功能大师版 (Delta 专属)
+-- 龙哥至尊版 · Delta 绝对不隐形版
 -- ==========================================
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
-local UserInputService = game:GetService("UserInputService")
-local VirtualUser = game:GetService("VirtualUser")
+local UIS = game:GetService("UserInputService")
 local CoreGui = game:GetService("CoreGui")
-local TweenService = game:GetService("TweenService")
-local Lighting = game:GetService("Lighting")
-
 local LP = Players.LocalPlayer
 
--- 背景图片（如果你有图床直链，可以替换这个网址；或者用 getcustomasset("bg.png")）
-local BG_IMAGE = "rbxassetid://1234567890"
-
--- 全局状态管理表
-local S = {
-    -- 战斗类
-    AimBot = false, KillAura = false,
-    -- 视觉类
-    ESP_Player = false, ESP_Bot = false, FullBright = false,
-    -- 身法类
-    BHop = false, Fly = false, Noclip = false, InfJump = false, AutoSlide = false, ForceSlide = false,
-    -- 玩家类
-    TpMouse = false, BringPlayer = false,
-    -- 设置类
-    Speed = 16, RainbowBorder = true, CustomColor = false
-}
-
--- 快捷实例化函数
-local function N(class, parent, props)
-    local obj = Instance.new(class)
-    for k, v in pairs(props) do obj[k] = v end
-    obj.Parent = parent
-    return obj
+local S = {AimBot=false, ESP=false, Fly=false, Noclip=false, BHop=false, Speed=16}
+local function N(t, p, props)
+    local o = Instance.new(t)
+    for k,v in pairs(props) do o[k] = v end
+    o.Parent = p
+    return o
 end
 
--- ==========================================
--- 模块一：启动特效 + 防护
--- ==========================================
-local function ShowBootFX()
-    pcall(function()
-        local pg = LP:WaitForChild("PlayerGui")
-        local sg = N("ScreenGui", pg, {Name="LongGeBoot", IgnoreGuiInset=true, DisplayOrder=999999})
-        
-        local bg = N("ImageLabel", sg, {Size=UDim2.fromScale(1,1), BackgroundColor3=Color3.new(), Image=BG_IMAGE, ScaleType=Enum.ScaleType.Crop, ImageTransparency=1})
-        local ov = N("Frame", sg, {Size=UDim2.fromScale(1,1), BackgroundColor3=Color3.new(), BackgroundTransparency=1})
-        local tl = N("TextLabel", sg, {Size=UDim2.fromScale(1,0.25), Position=UDim2.fromScale(0,0.35), BackgroundTransparency=1, Text="龙哥牛逼", TextColor3=Color3.fromRGB(0,200,255), Font=Enum.Font.SourceSansBold, TextScaled=true, TextTransparency=1})
-        
-        local mf = N("Frame", sg, {Size=UDim2.new(0,220,0,120), Position=UDim2.new(0.75,0,0.4,0), BackgroundTransparency=1})
-        local function cLbl(text, y)
-            return N("TextLabel", mf, {Size=UDim2.new(1,0,0,30), Position=UDim2.new(1,50,0,y), BackgroundColor3=Color3.fromRGB(20,20,20), BackgroundTransparency=0.3, BorderSizePixel=1, BorderColor3=Color3.fromRGB(0,200,255), Text="▶ 已开启 "..text, TextColor3=Color3.fromRGB(0,255,100), Font=Enum.Font.SourceSansBold, TextSize=14})
-        end
-        
-        local l1, l2, l3 = cLbl("防挂机", 0), cLbl("防踢出", 40), cLbl("防管理员", 80)
-        
-        TweenService:Create(bg, TweenInfo.new(0.5), {ImageTransparency=0}):Play()
-        TweenService:Create(ov, TweenInfo.new(0.5), {BackgroundTransparency=0.4}):Play()
-        TweenService:Create(tl, TweenInfo.new(0.4, Enum.EasingStyle.Back), {TextTransparency=0}):Play()
-        
-        task.delay(0.2, function() TweenService:Create(l1, TweenInfo.new(0.3), {Position=UDim2.new(0,0,0,0)}):Play() end)
-        task.delay(0.4, function() TweenService:Create(l2, TweenInfo.new(0.3), {Position=UDim2.new(0,0,0,40)}):Play() end)
-        task.delay(0.6, function() TweenService:Create(l3, TweenInfo.new(0.3), {Position=UDim2.new(0,0,0,80)}):Play() end)
-        
-        task.delay(3, function() sg:Destroy() end)
-    end)
-end
+-- 1. 启动特效 (去掉了 TextScaled，用固定大小)
+local boot = N("ScreenGui", LP:WaitForChild("PlayerGui"), {Name="Boot", IgnoreGuiInset=true, DisplayOrder=99999})
+local title = N("TextLabel", boot, {Size=UDim2.new(1,0,100), Position=UDim2.new(0,0,0.4,0), BackgroundTransparency=1, Text="龙哥牛逼", TextColor3=Color3.fromRGB(0,200,255), Font=Enum.Font.SourceSansBold, TextSize=60})
+task.wait(1.5)
+boot:Destroy()
 
--- 开启防挂机
-task.spawn(function()
-    LP.Idled:Connect(function()
-        VirtualUser:CaptureController()
-        VirtualUser:ClickButton2(Vector2.new())
-    end)
-end)
+-- 2. 主界面
+local mainGui = N("ScreenGui", CoreGui, {Name="Main", DisplayOrder=99999, ResetOnSpawn=false, IgnoreGuiInset=true})
+local mainFrame = N("Frame", mainGui, {Size=UDim2.new(0,500,0,350), Position=UDim2.new(0.5,-250,0.5,-175), BackgroundColor3=Color3.fromRGB(30,30,30), BorderSizePixel=2, BorderColor3=Color3.fromRGB(0,150,50)})
 
-ShowBootFX()
-task.wait(1.2)
+-- 顶栏
+local topBar = N("Frame", mainFrame, {Size=UDim2.new(1,0,0,50), BackgroundColor3=Color3.fromRGB(20,20,20)})
+N("TextLabel", topBar, {Size=UDim2.new(1,0,0,25), Position=UDim2.new(0,0,0,5), BackgroundTransparency=1, Text="玩家: "..LP.Name, TextColor3=Color3.new(1,1,1), Font=Enum.Font.SourceSansBold, TextSize=16, ZIndex=2})
+N("TextLabel", topBar, {Size=UDim2.new(1,0,0,25), Position=UDim2.new(0,0,0,25), BackgroundTransparency=1, Text="【龙哥牛逼 · 至尊版】", TextColor3=Color3.fromRGB(255,215,0), Font=Enum.Font.SourceSansBold, TextSize=14, ZIndex=2})
 
--- ==========================================
--- 模块二：UI 框架与卡密验证
--- ==========================================
-local isAdmin = (LP.Name == "kakaoqkww" or LP.Name == "kakaopkww")
-local mainGui = N("ScreenGui", CoreGui, {Name="LongGeHub", DisplayOrder=999999, ResetOnSpawn=false, IgnoreGuiInset=true})
+-- 关闭按钮
+local close = N("TextButton", topBar, {Size=UDim2.new(0,50,0,30), Position=UDim2.new(1,-60,0,10), BackgroundColor3=Color3.fromRGB(200,50,50), Text="关闭", TextColor3=Color3.new(1,1,1), Font=Enum.Font.SourceSansBold, TextSize=14, ZIndex=2})
+close.MouseButton1Click:Connect(function() mainGui:Destroy() end)
 
--- 卡密面板
-local keyUI = N("Frame", mainGui, {Size=UDim2.new(0,320,0,160), Position=UDim2.new(0.5,-160,0.4,-80), BackgroundColor3=Color3.fromRGB(20,20,20), Visible=not isAdmin})
-N("UICorner", keyUI, {CornerRadius=UDim.new(0,8)})
-N("TextLabel", keyUI, {Size=UDim2.new(1,0,0,40), BackgroundTransparency=1, Text="请输入卡密进入", TextColor3=Color3.fromRGB(255,215,0), Font=Enum.Font.SourceSansBold, TextSize=18})
+-- 左侧分类区
+local left = N("Frame", mainFrame, {Size=UDim2.new(0,120,1,-60), Position=UDim2.new(0,5,0,55), BackgroundColor3=Color3.fromRGB(20,20,20)})
+local pages = {}
+local currentPage = nil
 
-local keyInput = N("TextBox", keyUI, {Size=UDim2.new(0,260,0,40), Position=UDim2.new(0.5,-130,0,45), BackgroundColor3=Color3.fromRGB(40,40,40), Text="", PlaceholderText="VIP-888", TextColor3=Color3.new(1,1,1), Font=Enum.Font.SourceSansBold})
-local keyBtn = N("TextButton", keyUI, {Size=UDim2.new(0,260,0,40), Position=UDim2.new(0.5,-130,0,95), BackgroundColor3=Color3.fromRGB(0,150,50), Text="验证并进入", TextColor3=Color3.new(1,1,1), Font=Enum.Font.SourceSansBold})
-
--- 主界面
-local mainFrame = N("Frame", mainGui, {Size=UDim2.new(0,580,0,400), Position=UDim2.new(0.5,-290,0.5,-200), BackgroundColor3=Color3.fromRGB(18,18,20), Visible=isAdmin})
-N("UICorner", mainFrame, {CornerRadius=UDim.new(0,8)})
-local stroke = N("UIStroke", mainFrame, {Thickness=2.5, ApplyStrokeMode=Enum.ApplyStrokeMode.Border})
-
-keyBtn.MouseButton1Click:Connect(function()
-    if keyInput.Text == "VIP-888" or keyInput.Text == "longge" then
-        keyUI.Visible = false
-        mainFrame.Visible = true
-    else
-        keyInput.Text = "卡密错误"
-    end
-end)
-
--- ==========================================
--- 模块三：顶部拖动栏
--- ==========================================
-local topBar = N("Frame", mainFrame, {Size=UDim2.new(1,0,0,60), BackgroundColor3=Color3.fromRGB(25,25,28)})
-N("UICorner", topBar, {CornerRadius=UDim.new(0,8)})
-
-N("ImageLabel", topBar, {Size=UDim2.new(0,44,0,44), Position=UDim2.new(0,10,0,8), Image="rbxthumb://type=AvatarHeadShot&id="..LP.UserId.."&w=150&h=150"})
-N("TextLabel", topBar, {Size=UDim2.new(0,200,0,20), Position=UDim2.new(0,65,0,10), BackgroundTransparency=1, Text="玩家: "..LP.Name, TextColor3=Color3.new(1,1,1), Font=Enum.Font.SourceSansBold, TextSize=14, TextXAlignment=Enum.TextAlignment.Left})
-N("TextLabel", topBar, {Size=UDim2.new(0,200,0,20), Position=UDim2.new(0,65,0,28), BackgroundTransparency=1, Text="【龙哥牛逼 · 至尊版】", TextColor3=Color3.fromRGB(255,215,0), Font=Enum.Font.SourceSansBold, TextSize=13, TextXAlignment=Enum.TextAlignment.Left})
-N("TextLabel", topBar, {Size=UDim2.new(0,150,0,30), Position=UDim2.new(1,-230,0,15), BackgroundTransparency=1, Text="至尊龙哥牛逼", TextColor3=Color3.fromRGB(255,50,50), TextStrokeTransparency=0, TextStrokeColor3=Color3.fromRGB(255,215,0), Font=Enum.Font.SourceSansBold, TextSize=18})
-
-local btnClose = N("TextButton", topBar, {Size=UDim2.new(0,40,0,35), Position=UDim2.new(1,-45,0,12), BackgroundColor3=Color3.fromRGB(200,50,50), Text="X", TextColor3=Color3.new(1,1,1), Font=Enum.Font.SourceSansBold, TextSize=20})
-N("UICorner", btnClose, {CornerRadius=UDim.new(0,6)})
-btnClose.MouseButton1Click:Connect(function() mainGui:Destroy() end)
-
--- 拖动逻辑
-local dragging, dragInput, startPos, framePos = false, nil, nil, nil
-topBar.InputBegan:Connect(function(input)
-    if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
-        dragging = true
-        startPos = input.Position
-        framePos = mainFrame.Position
-        input.Changed:Connect(function()
-            if input.UserInputState == Enum.UserInputState.End then dragging = false end
-        end)
-    end
-end)
-topBar.InputChanged:Connect(function(input)
-    if input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch then
-        dragInput = input
-    end
-end)
-UserInputService.InputChanged:Connect(function(input)
-    if input == dragInput and dragging then
-        local delta = input.Position - startPos
-        mainFrame.Position = UDim2.new(framePos.X.Scale, framePos.X.Offset + delta.X, framePos.Y.Scale, framePos.Y.Offset + delta.Y)
-    end
-end)
-
--- ==========================================
--- 模块四：分类导航与功能构建
--- ==========================================
-local nav = N("Frame", mainFrame, {Size=UDim2.new(0,110,1,-70), Position=UDim2.new(0,10,0,65), BackgroundColor3=Color3.fromRGB(22,22,25)})
-N("UICorner", nav, {CornerRadius=UDim.new(0,6)})
-N("UIListLayout", nav, {Padding=UDim.new(0,5)})
-
-local content = N("Frame", mainFrame, {Size=UDim2.new(1,-130,1,-75), Position=UDim2.new(0,125,0,70), BackgroundTransparency=1})
-local pages, btns = {}, {}
-
-local function makeCategory(name, order, isDefault)
-    local btn = N("TextButton", nav, {Size=UDim2.new(1,0,0,40), LayoutOrder=order, BackgroundColor3=isDefault and Color3.fromRGB(0,150,50) or Color3.fromRGB(40,40,45), Text=name, TextColor3=Color3.new(1,1,1), Font=Enum.Font.SourceSansBold, TextSize=14})
-    N("UICorner", btn, {CornerRadius=UDim.new(0,4)})
-    local page = N("ScrollingFrame", content, {Size=UDim2.new(1,0,1,0), BackgroundTransparency=1, BorderSizePixel=0, Visible=isDefault, CanvasSize=UDim2.new(0,0,0,1000)})
-    N("UIListLayout", page, {Padding=UDim.new(0,8)})
+local function createPage(name, y)
+    local btn = N("TextButton", left, {Size=UDim2.new(0,110,0,40), Position=UDim2.new(0,5,0,y), BackgroundColor3=Color3.fromRGB(50,50,50), Text=name, TextColor3=Color3.new(1,1,1), Font=Enum.Font.SourceSansBold, TextSize=15, ZIndex=2})
     
+    local page = N("Frame", mainFrame, {Size=UDim2.new(1,-140,1,-60), Position=UDim2.new(0,130,0,55), BackgroundTransparency=1, Visible=false})
     pages[name] = page
-    btns[name] = btn
+    
     btn.MouseButton1Click:Connect(function()
         for _, p in pairs(pages) do p.Visible = false end
-        for _, b in pairs(btns) do b.BackgroundColor3 = Color3.fromRGB(40,40,45) end
         page.Visible = true
+        for _, b in pairs(left:GetChildren()) do
+            if b:IsA("TextButton") then b.BackgroundColor3 = Color3.fromRGB(50,50,50) end
+        end
         btn.BackgroundColor3 = Color3.fromRGB(0,150,50)
     end)
+    
+    if y == 5 then
+        page.Visible = true
+        btn.BackgroundColor3 = Color3.fromRGB(0,150,50)
+    end
+    return page
 end
 
--- 创建 5 大分类
-makeCategory("战斗", 1, true)
-makeCategory("视觉", 2, false)
-makeCategory("身法", 3, false)
-makeCategory("玩家", 4, false)
-makeCategory("设置", 5, false)
+local pCombat = createPage("战斗", 5)
+local pVisual = createPage("视觉", 50)
+local pMove = createPage("身法", 95)
 
--- 功能按钮生成器
-local function addFeature(pageName, featureName, stateKey)
-    local btn = N("TextButton", pages[pageName], {Size=UDim2.new(0,240,0,40), BackgroundColor3=Color3.fromRGB(40,40,45), Text=featureName.." [关]", TextColor3=Color3.new(1,1,1), Font=Enum.Font.SourceSansBold, TextSize=14})
-    N("UICorner", btn, {CornerRadius=UDim.new(0,4)})
-    btn.MouseButton1Click:Connect(function()
-        S[stateKey] = not S[stateKey]
-        btn.Text = featureName..(S[stateKey] and " [开]" or " [关]")
-        btn.BackgroundColor3 = S[stateKey] and Color3.fromRGB(0,150,50) or Color3.fromRGB(40,40,45)
+-- 战斗功能
+local function addBtn(p, name, key, y)
+    local b = N("TextButton", p, {Size=UDim2.new(0,200,0,40), Position=UDim2.new(0,10,0,y), BackgroundColor3=Color3.fromRGB(50,50,50), Text=name.." [关]", TextColor3=Color3.new(1,1,1), Font=Enum.Font.SourceSansBold, TextSize=15, ZIndex=2})
+    b.MouseButton1Click:Connect(function()
+        S[key] = not S[key]
+        b.Text = name..(S[key] and " [开]" or " [关]")
+        b.BackgroundColor3 = S[key] and Color3.fromRGB(0,150,50) or Color3.fromRGB(50,50,50)
     end)
 end
 
--- 填充功能到各大分
-addFeature("战斗", "龙哥牛逼自瞄", "AimBot")
-addFeature("战斗", "杀戮光环", "KillAura")
+addBtn(pCombat, "龙哥牛逼自瞄", "AimBot", 10)
+addBtn(pVisual, "玩家透视", "ESP", 10)
+addBtn(pMove, "飞行模式", "Fly", 10)
+addBtn(pMove, "穿墙模式", "Noclip", 60)
+addBtn(pMove, "自动连跳", "BHop", 110)
 
-addFeature("视觉", "玩家透视", "ESP_Player")
-addFeature("视觉", "怪物透视", "ESP_Bot")
-addFeature("视觉", "全图高亮", "FullBright")
-
-addFeature("身法", "自动连跳", "BHop")
-addFeature("身法", "飞行模式", "Fly")
-addFeature("身法", "穿墙模式", "Noclip")
-addFeature("身法", "无限跳跃", "InfJump")
-addFeature("身法", "自动滑铲", "AutoSlide")
-addFeature("身法", "强制滑铲", "ForceSlide")
-
-addFeature("玩家", "传送到鼠标", "TpMouse")
-addFeature("玩家", "吸附玩家", "BringPlayer")
-
--- ==========================================
--- 模块五：设置页面输入框
--- ==========================================
-local speedBox = N("TextBox", pages["设置"], {Size=UDim2.new(0,240,0,40), BackgroundColor3=Color3.fromRGB(40,40,45), Text="速度:16", TextColor3=Color3.fromRGB(0,255,100), Font=Enum.Font.SourceSansBold})
-speedBox.FocusLost:Connect(function()
-    local num = tonumber(speedBox.Text:match("%d+"))
-    if num then S.Speed = math.clamp(num, 16, 300) end
-    speedBox.Text = "速度:"..S.Speed
-end)
-
-local colorBox = N("TextBox", pages["设置"], {Size=UDim2.new(0,240,0,40), BackgroundColor3=Color3.fromRGB(40,40,45), PlaceholderText="RGB 如:255,0,0", TextColor3=Color3.new(1,1,1), Font=Enum.Font.SourceSansBold})
-colorBox.FocusLost:Connect(function()
-    local r,g,b = colorBox.Text:match("(%d+),(%d+)")
-    if r and g and b then
-        stroke.Color = Color3.fromRGB(tonumber(r), tonumber(g), tonumber(b))
-        S.CustomColor = true
-        S.RainbowBorder = false
-    end
-end)
-
--- ==========================================
--- 模块六：核心执行循环
--- ==========================================
+-- 3. 核心功能逻辑
 RunService.RenderStepped:Connect(function()
-    -- 彩虹边框
-    if S.RainbowBorder and not S.CustomColor then
-        stroke.Color = Color3.fromHSV((tick() % 5) / 5, 1, 1)
-    end
-
-    -- 身法功能
-    if LP.Character then
-        local hum = LP.Character:FindFirstChildOfClass("Humanoid")
-        local root = LP.Character:FindFirstChild("HumanoidRootPart")
-        if hum and root then
-            hum.WalkSpeed = S.Speed
-            
-            if S.BHop and hum.FloorMaterial ~= Enum.Material.Air then
-                hum:ChangeState(Enum.HumanoidStateType.Jumping)
-            end
-            
-            if S.Noclip then
-                for _, p in pairs(LP.Character:GetDescendants()) do
-                    if p:IsA("BasePart") then p.CanCollide = false end
-                end
-            end
-            
-            if S.Fly then
-                local move = Vector3.new()
-                if UserInputService:IsKeyDown(Enum.KeyCode.W) then move += workspace.CurrentCamera.CFrame.LookVector end
-                if UserInputService:IsKeyDown(Enum.KeyCode.S) then move -= workspace.CurrentCamera.CFrame.LookVector end
-                if UserInputService:IsKeyDown(Enum.KeyCode.A) then move -= workspace.CurrentCamera.CFrame.RightVector end
-                if UserInputService:IsKeyDown(Enum.KeyCode.D) then move += workspace.CurrentCamera.CFrame.RightVector end
-                if UserInputService:IsKeyDown(Enum.KeyCode.Space) then move += Vector3.new(0,1,0) end
-                if UserInputService:IsKeyDown(Enum.KeyCode.LeftControl) then move -= Vector3.new(0,1,0) end
-                if move.Magnitude > 0 then move = move.Unit * 80 end
-                root.Velocity = move
-            end
-            
-            if S.TpMouse then
-                local mouse = LP:GetMouse()
-                if mouse.Hit then
-                    root.CFrame = CFrame.new(mouse.Hit.Position + Vector3.new(0,3,0))
-                end
-            end
-        end
-    end
-end)
-
-RunService.Heartbeat:Connect(function()
     -- 自瞄
     if S.AimBot and LP.Character then
         local cam = workspace.CurrentCamera
         local center = Vector2.new(cam.ViewportSize.X/2, cam.ViewportSize.Y/2)
         local closest, dist = nil, 150
-        for _, p in ipairs(Players:GetPlayers()) do
-            if p ~= LP and p.Character and p.Character:FindFirstChild("Head") then
-                local sp, on = cam:WorldToViewportPoint(p.Character.Head.Position)
+        for _, plr in ipairs(Players:GetPlayers()) do
+            if plr ~= LP and plr.Character and plr.Character:FindFirstChild("Head") then
+                local sp, on = cam:WorldToViewportPoint(plr.Character.Head.Position)
                 if on and (Vector2.new(sp.X,sp.Y)-center).Magnitude < dist then
-                    dist = (Vector2.new(sp.X,sp.Y)-center).Magnitude
-                    closest = p.Character.Head
+                    dist, closest = (Vector2.new(sp.X,sp.Y)-center).Magnitude, plr.Character.Head
                 end
             end
         end
-        if closest then
-            cam.CFrame = cam.CFrame:Lerp(CFrame.new(cam.CFrame.Position, closest.Position), 0.2)
-        end
+        if closest then cam.CFrame = cam.CFrame:Lerp(CFrame.new(cam.CFrame.Position, closest.Position), 0.2) end
     end
-    
-    -- 杀戮光环
-    if S.KillAura and LP.Character then
-        for _, p in ipairs(Players:GetPlayers()) do
-            if p ~= LP and p.Character and p.Character:FindFirstChild("HumanoidRootPart") then
-                if (LP.Character.HumanoidRootPart.Position - p.Character.HumanoidRootPart.Position).Magnitude < 15 then
-                    local tool = LP.Character:FindFirstChildOfClass("Tool")
-                    if tool then pcall(function() tool:Activate() end) end
-                end
+
+    -- 身法
+    if LP.Character then
+        local hum = LP.Character:FindFirstChildOfClass("Humanoid")
+        local root = LP.Character:FindFirstChild("HumanoidRootPart")
+        if hum and root then
+            hum.WalkSpeed = S.Speed
+            if S.BHop and hum.FloorMaterial ~= Enum.Material.Air then hum:ChangeState(Enum.HumanoidStateType.Jumping) end
+            if S.Noclip then for _, v in pairs(LP.Character:GetDescendants()) do if v:IsA("BasePart") then v.CanCollide = false end end end
+            if S.Fly then
+                local mv = Vector3.new()
+                if UIS:IsKeyDown(Enum.KeyCode.W) then mv += workspace.CurrentCamera.CFrame.LookVector end
+                if UIS:IsKeyDown(Enum.KeyCode.S) then mv -= workspace.CurrentCamera.CFrame.LookVector end
+                if UIS:IsKeyDown(Enum.KeyCode.A) then mv -= workspace.CurrentCamera.CFrame.RightVector end
+                if UIS:IsKeyDown(Enum.KeyCode.D) then mv += workspace.CurrentCamera.CFrame.RightVector end
+                if UIS:IsKeyDown(Enum.KeyCode.Space) then mv += Vector3.new(0,1,0) end
+                if UIS:IsKeyDown(Enum.KeyCode.LeftControl) then mv -= Vector3.new(0,1,0) end
+                if mv.Magnitude > 0 then mv = mv.Unit * 80 end
+                root.Velocity = mv
             end
         end
     end
-    
-    -- 吸附玩家
-    if S.BringPlayer and LP.Character then
-        for _, p in ipairs(Players:GetPlayers()) do
-            if p ~= LP and p.Character and p.Character:FindFirstChild("HumanoidRootPart") then
-                p.Character.HumanoidRootPart.CFrame = LP.Character.HumanoidRootPart.CFrame + LP.Character.HumanoidRootPart.CFrame.LookVector * 3
-            end
-        end
-    end
-    
-    -- 玩家透视
-    for _, p in pairs(Players:GetPlayers()) do
-        if p ~= LP and p.Character then
-            local hl = p.Character:FindFirstChild("ESP_Mark")
-            if S.ESP_Player and not hl then
-                N("Highlight", p.Character, {Name="ESP_Mark", FillColor=Color3.fromRGB(255,0,0)})
-            elseif not S.ESP_Player and hl then
+end)
+
+-- 透视
+RunService.Heartbeat:Connect(function()
+    for _, plr in pairs(Players:GetPlayers()) do
+        if plr ~= LP and plr.Character then
+            local hl = plr.Character:FindFirstChild("ESP")
+            if S.ESP and not hl then
+                N("Highlight", plr.Character, {Name="ESP", FillColor=Color3.fromRGB(255,0,0)})
+            elseif not S.ESP and hl then
                 hl:Destroy()
             end
-        end
-    end
-    
-    -- 怪物透视 (适配 Nextbots)
-    if S.ESP_Bot then
-        local bots = workspace:FindFirstChild("bots") or workspace:FindFirstChild("nextbots") or workspace:FindFirstChild("entities")
-        if bots then
-            for _, b in pairs(bots:GetChildren()) do
-                if not b:FindFirstChild("BotESP") then
-                    N("Highlight", b, {Name="BotESP", FillColor=Color3.fromRGB(255,100,0)})
-                end
-            end
-        end
-    end
-    
-    -- 全图高亮
-    if S.FullBright then
-        Lighting.Ambient = Color3.fromRGB(200,200,200)
-        Lighting.Brightness = 2
-    else
-        Lighting.Ambient = Color3.fromRGB(0,0,0)
-        Lighting.Brightness = 1
-    end
-    
-    -- 强制滑铲
-    if S.ForceSlide then
-        pcall(function()
-            VirtualUser:CaptureController()
-            VirtualUser:ButtonDown(Enum.UserInputType.Keyboard, Enum.KeyCode.LeftControl)
-        end)
-    end
-end)
-
--- 无限跳跃
-UserInputService.JumpRequest:Connect(function()
-    if S.InfJump and LP.Character then
-        local hum = LP.Character:FindFirstChildOfClass("Humanoid")
-        if hum then hum:ChangeState(Enum.HumanoidStateType.Jumping) end
-    end
-end)
-
--- 自动滑铲
-task.spawn(function()
-    while task.wait(2) do
-        if S.AutoSlide then
-            pcall(function()
-                VirtualUser:CaptureController()
-                VirtualUser:ButtonDown(Enum.UserInputType.Keyboard, Enum.KeyCode.LeftControl)
-                task.wait(0.5)
-                VirtualUser:ButtonUp(Enum.UserInputType.Keyboard, Enum.KeyCode.LeftControl)
-            end)
         end
     end
 end)
